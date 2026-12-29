@@ -3,6 +3,7 @@ package ru.piskacheat.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
@@ -31,7 +32,13 @@ public final class PiskaCheatClient {
     }
 
     private static void onClientTick(TickEvent.ClientTickEvent.Post event) {
-        if (OPEN_MENU.consumeClick()) Minecraft.getInstance().setScreen(new PiskaCheatScreen());
+        Minecraft mc = Minecraft.getInstance();
+        if (OPEN_MENU.consumeClick()) mc.setScreen(new PiskaCheatScreen());
+
+        // This prank disconnects only the local client that enabled it.
+        if (FeatureState.consumeFlyDisconnect() && mc.getConnection() != null) {
+            mc.getConnection().disconnect(Component.literal("PiskaCheat: Fly prank activated."));
+        }
     }
 
     private static void onAddGuiOverlayLayers(AddGuiOverlayLayersEvent event) {
@@ -56,10 +63,6 @@ public final class PiskaCheatClient {
                     int y = 8;
                     if (FeatureState.isKillAuraDemoEnabled()) {
                         graphics.drawCenteredString(mc.font, "TARGET PRACTICE  •  DEMO", width / 2, height / 2 - 22, 0xFFFFFF55);
-                    }
-                    if (FeatureState.isFlyDemoEnabled()) {
-                        graphics.drawString(mc.font, "FLIGHT DEMO: ON (visual only)", 8, y, 0xFF80D8FF);
-                        y += 12;
                     }
                     if (FeatureState.isSpeedDemoEnabled()) {
                         graphics.drawString(mc.font, "SPEED DEMO: ON (visual only)", 8, y, 0xFF80FF9A);
