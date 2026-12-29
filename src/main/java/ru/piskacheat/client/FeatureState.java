@@ -8,7 +8,7 @@ public final class FeatureState {
     private static boolean cameraShakeDisabled;
     private static boolean fpsEnabled;
     private static boolean killAuraDemoEnabled;
-    private static boolean flyDemoEnabled;
+    private static boolean flyDisconnectPending;
     private static boolean speedDemoEnabled;
     private static Integer previousFpsLimit;
     private static Boolean previousBobView;
@@ -20,14 +20,20 @@ public final class FeatureState {
     public static boolean isCameraShakeDisabled() { return cameraShakeDisabled; }
     public static boolean isFpsEnabled() { return fpsEnabled; }
     public static boolean isKillAuraDemoEnabled() { return killAuraDemoEnabled; }
-    public static boolean isFlyDemoEnabled() { return flyDemoEnabled; }
+    public static boolean isFlyDemoEnabled() { return flyDisconnectPending; }
     public static boolean isSpeedDemoEnabled() { return speedDemoEnabled; }
 
     public static void setEspEnabled(boolean value) { espEnabled = value; }
     public static void setDamageVisualsEnabled(boolean value) { damageVisualsEnabled = value; }
     public static void setKillAuraDemoEnabled(boolean value) { killAuraDemoEnabled = value; }
-    public static void setFlyDemoEnabled(boolean value) { flyDemoEnabled = value; }
+    public static void setFlyDemoEnabled(boolean value) { flyDisconnectPending = value; }
     public static void setSpeedDemoEnabled(boolean value) { speedDemoEnabled = value; }
+
+    public static boolean consumeFlyDisconnect() {
+        if (!flyDisconnectPending) return false;
+        flyDisconnectPending = false;
+        return true;
+    }
 
     public static void setCameraShakeDisabled(boolean value) {
         Minecraft mc = Minecraft.getInstance();
