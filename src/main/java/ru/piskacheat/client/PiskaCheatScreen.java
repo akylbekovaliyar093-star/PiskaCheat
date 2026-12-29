@@ -14,8 +14,8 @@ public final class PiskaCheatScreen extends Screen {
     private static final Map<String, List<String>> FEATURES = Map.of(
             "Combat", List.of("KillAura Demo"),
             "Visual", List.of("ESP", "Damage Visuals"),
-            "Render", List.of("Disable Camera Shake", "Upgrade FPS"),
-            "Hacks", List.of("Fly Demo", "Speed Demo")
+            "Render", List.of("Disable Camera Shake", "10 FPS Limit"),
+            "Hacks", List.of("Fly Disconnect", "Speed Demo")
     );
 
     private final Map<String, Boolean> enabled = new LinkedHashMap<>();
@@ -31,9 +31,9 @@ public final class PiskaCheatScreen extends Screen {
             case "ESP" -> FeatureState.isEspEnabled();
             case "Damage Visuals" -> FeatureState.isDamageVisualsEnabled();
             case "Disable Camera Shake" -> FeatureState.isCameraShakeDisabled();
-            case "Upgrade FPS" -> FeatureState.isFpsEnabled();
+            case "10 FPS Limit" -> FeatureState.isFpsEnabled();
             case "KillAura Demo" -> FeatureState.isKillAuraDemoEnabled();
-            case "Fly Demo" -> FeatureState.isFlyDemoEnabled();
+            case "Fly Disconnect" -> FeatureState.isFlyDemoEnabled();
             case "Speed Demo" -> FeatureState.isSpeedDemoEnabled();
             default -> false;
         };
@@ -62,9 +62,9 @@ public final class PiskaCheatScreen extends Screen {
                     case "ESP" -> FeatureState.setEspEnabled(next);
                     case "Damage Visuals" -> FeatureState.setDamageVisualsEnabled(next);
                     case "Disable Camera Shake" -> FeatureState.setCameraShakeDisabled(next);
-                    case "Upgrade FPS" -> FeatureState.setFpsEnabled(next);
+                    case "10 FPS Limit" -> FeatureState.setFpsEnabled(next);
                     case "KillAura Demo" -> FeatureState.setKillAuraDemoEnabled(next);
-                    case "Fly Demo" -> FeatureState.setFlyDemoEnabled(next);
+                    case "Fly Disconnect" -> FeatureState.setFlyDemoEnabled(next);
                     case "Speed Demo" -> FeatureState.setSpeedDemoEnabled(next);
                 }
                 rebuildWidgets();
@@ -77,13 +77,13 @@ public final class PiskaCheatScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, width, height, 0xE8101420);
         graphics.drawCenteredString(font, "PiskaCheat", width / 2, 28, 0xFFFFFFFF);
-        graphics.drawCenteredString(font, "Local demo build", width / 2, 47, 0xFF9CA9C5);
+        graphics.drawCenteredString(font, "Self-only prank build", width / 2, 47, 0xFF9CA9C5);
         super.render(graphics, mouseX, mouseY, partialTick);
         String hint = switch (activeTab) {
-            case "Combat" -> "Training overlay only: no automatic attacks";
-            case "Visual" -> "Client-side visual effects";
-            case "Render" -> "Changes local video settings";
-            case "Hacks" -> "Visual-only flight and speed demonstrations";
+            case "Combat" -> "Training overlay only; no attacks on other players";
+            case "Visual" -> "Effects are rendered only on this client";
+            case "Render" -> "Changes this player's local video settings";
+            case "Hacks" -> "Fly Disconnect disconnects only this client";
             default -> "";
         };
         graphics.drawCenteredString(font, hint, width / 2, height - 42, 0xFF9CA9C5);
