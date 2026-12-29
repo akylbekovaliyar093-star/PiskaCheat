@@ -12,10 +12,10 @@ import java.util.Map;
 public final class PiskaCheatScreen extends Screen {
     private static final List<String> TABS = List.of("Combat", "Visual", "Render", "Hacks");
     private static final Map<String, List<String>> FEATURES = Map.of(
-            "Combat", List.of("KillAura"),
+            "Combat", List.of("KillAura Demo"),
             "Visual", List.of("ESP", "Damage Visuals"),
             "Render", List.of("Disable Camera Shake", "Upgrade FPS"),
-            "Hacks", List.of("Fly", "Speed")
+            "Hacks", List.of("Fly Demo", "Speed Demo")
     );
 
     private final Map<String, Boolean> enabled = new LinkedHashMap<>();
@@ -23,13 +23,20 @@ public final class PiskaCheatScreen extends Screen {
 
     public PiskaCheatScreen() {
         super(Component.literal("PiskaCheat"));
-        FEATURES.values().forEach(items -> items.forEach(item ->
-                enabled.put(item, switch (item) {
-                    case "ESP" -> FeatureState.isEspEnabled();
-                    case "Upgrade FPS" -> FeatureState.isFpsEnabled();
-                    default -> false;
-                })
-        ));
+        FEATURES.values().forEach(items -> items.forEach(item -> enabled.put(item, readState(item))));
+    }
+
+    private static boolean readState(String feature) {
+        return switch (feature) {
+            case "ESP" -> FeatureState.isEspEnabled();
+            case "Damage Visuals" -> FeatureState.isDamageVisualsEnabled();
+            case "Disable Camera Shake" -> FeatureState.isCameraShakeDisabled();
+            case "Upgrade FPS" -> FeatureState.isFpsEnabled();
+            case "KillAura Demo" -> FeatureState.isKillAuraDemoEnabled();
+            case "Fly Demo" -> FeatureState.isFlyDemoEnabled();
+            case "Speed Demo" -> FeatureState.isSpeedDemoEnabled();
+            default -> false;
+        };
     }
 
     @Override
@@ -49,19 +56,19 @@ public final class PiskaCheatScreen extends Screen {
             boolean state = enabled.getOrDefault(feature, false);
             String label = feature + "  [" + (state ? "ON" : "OFF") + "]";
             addRenderableWidget(Button.builder(Component.literal(label), button -> {
-                boolean nextState = !enabled.getOrDefault(feature, false);
-                enabled.put(feature, nextState);
-
+                boolean next = !enabled.getOrDefault(feature, false);
+                enabled.put(feature, next);
                 switch (feature) {
-                    case "ESP" -> FeatureState.setEspEnabled(nextState);
-                    case "Upgrade FPS" -> FeatureState.setFpsEnabled(nextState);
-                    default -> {
-                        // Other feature handlers will be added in later updates.
-                    }
+                    case "ESP" -> FeatureState.setEspEnabled(next);
+                    case "Damage Visuals" -> FeatureState.setDamageVisualsEnabled(next);
+                    case "Disable Camera Shake" -> FeatureState.setCameraShakeDisabled(next);
+                    case "Upgrade FPS" -> FeatureState.setFpsEnabled(next);
+                    case "KillAura Demo" -> FeatureState.setKillAuraDemoEnabled(next);
+                    case "Fly Demo" -> FeatureState.setFlyDemoEnabled(next);
+                    case "Speed Demo" -> FeatureState.setSpeedDemoEnabled(next);
                 }
-
                 rebuildWidgets();
-            }).bounds(width / 2 - 115, y, 230, 24).build());
+            }).bounds(width / 2 - 125, y, 250, 24).build());
             y += 32;
         }
     }
@@ -70,13 +77,19 @@ public final class PiskaCheatScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, width, height, 0xE8101420);
         graphics.drawCenteredString(font, "PiskaCheat", width / 2, 28, 0xFFFFFFFF);
-        graphics.drawCenteredString(font, "Local demo menu", width / 2, 47, 0xFF9CA9C5);
+        graphics.drawCenteredString(font, "Local demo build", width / 2, 47, 0xFF9CA9C5);
         super.render(graphics, mouseX, mouseY, partialTick);
+        String hint = switch (activeTab) {
+            case "Combat" -> "Training overlay only: no automatic attacks";
+            case "Visual" -> "Client-side visual effects";
+            case "Render" -> "Changes local video settings";
+            case "Hacks" -> "Visual-only flight and speed demonstrations";
+            default -> "";
+        };
+        graphics.drawCenteredString(font, hint, width / 2, height - 42, 0xFF9CA9C5);
         graphics.drawCenteredString(font, "Right Shift  •  Close", width / 2, height - 24, 0xFF9CA9C5);
     }
 
     @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+    public boolean isPauseScreen() { return false; }
 }
