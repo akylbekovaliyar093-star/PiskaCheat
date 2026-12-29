@@ -23,7 +23,13 @@ public final class PiskaCheatScreen extends Screen {
 
     public PiskaCheatScreen() {
         super(Component.literal("PiskaCheat"));
-        FEATURES.values().forEach(items -> items.forEach(item -> enabled.put(item, false)));
+        FEATURES.values().forEach(items -> items.forEach(item ->
+                enabled.put(item, switch (item) {
+                    case "ESP" -> FeatureState.isEspEnabled();
+                    case "Upgrade FPS" -> FeatureState.isFpsEnabled();
+                    default -> false;
+                })
+        ));
     }
 
     @Override
@@ -35,7 +41,7 @@ public final class PiskaCheatScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal(tab), button -> {
                 activeTab = tab;
                 rebuildWidgets();
-            }).bounds(startX + i * (tabWidth + 9),  seventy(), tabWidth, 22).build());
+            }).bounds(startX + i * (tabWidth + 9), 70, tabWidth, 22).build());
         }
 
         int y = 115;
@@ -43,15 +49,21 @@ public final class PiskaCheatScreen extends Screen {
             boolean state = enabled.getOrDefault(feature, false);
             String label = feature + "  [" + (state ? "ON" : "OFF") + "]";
             addRenderableWidget(Button.builder(Component.literal(label), button -> {
-                enabled.put(feature, !enabled.getOrDefault(feature, false));
+                boolean nextState = !enabled.getOrDefault(feature, false);
+                enabled.put(feature, nextState);
+
+                switch (feature) {
+                    case "ESP" -> FeatureState.setEspEnabled(nextState);
+                    case "Upgrade FPS" -> FeatureState.setFpsEnabled(nextState);
+                    default -> {
+                        // Other feature handlers will be added in later updates.
+                    }
+                }
+
                 rebuildWidgets();
             }).bounds(width / 2 - 115, y, 230, 24).build());
             y += 32;
         }
-    }
-
-    private static int seventy() {
-        return 70;
     }
 
     @Override
