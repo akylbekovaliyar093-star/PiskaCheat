@@ -15,14 +15,10 @@ public final class PiskaCheatClient {
             Identifier.fromNamespaceAndPath(PiskaCheat.MOD_ID, "main")
     );
     private static final KeyMapping OPEN_MENU = new KeyMapping(
-            "key.piskacheat.open",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_RIGHT_SHIFT,
-            CATEGORY
+            "key.piskacheat.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, CATEGORY
     );
 
-    private PiskaCheatClient() {
-    }
+    private PiskaCheatClient() {}
 
     public static void register() {
         RegisterKeyMappingsEvent.BUS.addListener(PiskaCheatClient::registerKeyMappings);
@@ -35,23 +31,39 @@ public final class PiskaCheatClient {
     }
 
     private static void onClientTick(TickEvent.ClientTickEvent.Post event) {
-        if (OPEN_MENU.consumeClick()) {
-            Minecraft.getInstance().setScreen(new PiskaCheatScreen());
-        }
+        if (OPEN_MENU.consumeClick()) Minecraft.getInstance().setScreen(new PiskaCheatScreen());
     }
 
     private static void onAddGuiOverlayLayers(AddGuiOverlayLayersEvent event) {
         event.getLayeredDraw().add(
-                Identifier.fromNamespaceAndPath(PiskaCheat.MOD_ID, "esp_overlay"),
+                Identifier.fromNamespaceAndPath(PiskaCheat.MOD_ID, "demo_overlay"),
                 (graphics, deltaTracker) -> {
-                    if (!FeatureState.isEspEnabled()) {
-                        return;
+                    Minecraft mc = Minecraft.getInstance();
+                    int width = mc.getWindow().getGuiScaledWidth();
+                    int height = mc.getWindow().getGuiScaledHeight();
+
+                    if (FeatureState.isEspEnabled()) {
+                        graphics.fill(0, 0, width, 3, 0xFFFFFFFF);
+                        graphics.fill(0, height - 3, width, height, 0xFFFFFFFF);
+                        graphics.fill(0, 0, 3, height, 0xFFFFFFFF);
+                        graphics.fill(width - 3, 0, width, height, 0xFFFFFFFF);
                     }
 
-                    Minecraft minecraft = Minecraft.getInstance();
-                    int width = minecraft.getWindow().getGuiScaledWidth();
-                    int height = minecraft.getWindow().getGuiScaledHeight();
-                    graphics.fill(0, 0, width, height, 0xFFFFFFFF);
+                    if (FeatureState.isDamageVisualsEnabled() && mc.player != null && mc.player.hurtTime > 0) {
+                        graphics.fill(0, 0, width, height, 0x55FF2020);
+                    }
+
+                    int y = 8;
+                    if (FeatureState.isKillAuraDemoEnabled()) {
+                        graphics.drawCenteredString(mc.font, "TARGET PRACTICE  •  DEMO", width / 2, height / 2 - 22, 0xFFFFFF55);
+                    }
+                    if (FeatureState.isFlyDemoEnabled()) {
+                        graphics.drawString(mc.font, "FLIGHT DEMO: ON (visual only)", 8, y, 0xFF80D8FF);
+                        y += 12;
+                    }
+                    if (FeatureState.isSpeedDemoEnabled()) {
+                        graphics.drawString(mc.font, "SPEED DEMO: ON (visual only)", 8, y, 0xFF80FF9A);
+                    }
                 }
         );
     }
