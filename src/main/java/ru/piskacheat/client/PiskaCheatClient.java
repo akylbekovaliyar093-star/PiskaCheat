@@ -4,8 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.event.TickEvent;
 import org.lwjgl.glfw.GLFW;
 import ru.piskacheat.PiskaCheat;
@@ -27,7 +27,7 @@ public final class PiskaCheatClient {
     public static void register() {
         RegisterKeyMappingsEvent.BUS.addListener(PiskaCheatClient::registerKeyMappings);
         TickEvent.ClientTickEvent.Post.BUS.addListener(PiskaCheatClient::onClientTick);
-        RenderGuiEvent.Post.BUS.addListener(PiskaCheatClient::onRenderGui);
+        AddGuiOverlayLayersEvent.BUS.addListener(PiskaCheatClient::onAddGuiOverlayLayers);
     }
 
     private static void registerKeyMappings(RegisterKeyMappingsEvent event) {
@@ -40,14 +40,19 @@ public final class PiskaCheatClient {
         }
     }
 
-    private static void onRenderGui(RenderGuiEvent.Post event) {
-        if (!FeatureState.isEspEnabled()) {
-            return;
-        }
+    private static void onAddGuiOverlayLayers(AddGuiOverlayLayersEvent event) {
+        event.getLayeredDraw().add(
+                Identifier.fromNamespaceAndPath(PiskaCheat.MOD_ID, "esp_overlay"),
+                (graphics, deltaTracker) -> {
+                    if (!FeatureState.isEspEnabled()) {
+                        return;
+                    }
 
-        Minecraft minecraft = Minecraft.getInstance();
-        int width = minecraft.getWindow().getGuiScaledWidth();
-        int height = minecraft.getWindow().getGuiScaledHeight();
-        event.getGuiGraphics().fill(0, 0, width, height, 0xFFFFFFFF);
+                    Minecraft minecraft = Minecraft.getInstance();
+                    int width = minecraft.getWindow().getGuiScaledWidth();
+                    int height = minecraft.getWindow().getGuiScaledHeight();
+                    graphics.fill(0, 0, width, height, 0xFFFFFFFF);
+                }
+        );
     }
 }
